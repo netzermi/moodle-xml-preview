@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <!-- question: 0 -->
+  <question type="category">
+    <category><text>$course$/top/Geographie/Europa</text></category>
+    <info format="html"><text>Fragen rund um Europa</text></info>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Hauptstadt Frankreich</text></name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Was ist die <strong>Hauptstadt</strong> von Frankreich?</p><p><img src="@@PLUGINFILE@@/flagge.png" alt="Flagge" width="60" height="40" style="image-rendering:pixelated"></p>]]></text>
+      <file name="flagge.png" path="/" encoding="base64">iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAFUlEQVR4nGNgCF3y////946mDHAWAGjUCrfGLdkYAAAAAElFTkSuQmCC</file>
+    </questiontext>
+    <generalfeedback format="html"><text>Paris ist seit dem Mittelalter Hauptstadt.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <correctfeedback format="html"><text>Richtig!</text></correctfeedback>
+    <partiallycorrectfeedback format="html"><text></text></partiallycorrectfeedback>
+    <incorrectfeedback format="html"><text>Leider falsch.</text></incorrectfeedback>
+    <answer fraction="100" format="html">
+      <text>Paris</text>
+      <feedback format="html"><text>Genau.</text></feedback>
+    </answer>
+    <answer fraction="0" format="html">
+      <text>Lyon</text>
+      <feedback format="html"><text>Lyon ist die drittgrößte Stadt.</text></feedback>
+    </answer>
+    <answer fraction="0" format="html">
+      <text>Marseille</text>
+      <feedback format="html"><text></text></feedback>
+    </answer>
+    <hint format="html"><text>Die Stadt liegt an der Seine.</text></hint>
+    <tags><tag><text>hauptstadt</text></tag><tag><text>leicht</text></tag></tags>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Flüsse in Deutschland</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Welche Flüsse fließen durch Deutschland?</p>]]></text></questiontext>
+    <defaultgrade>2</defaultgrade>
+    <single>false</single>
+    <answernumbering>ABCD</answernumbering>
+    <answer fraction="50"><text>Rhein</text></answer>
+    <answer fraction="50"><text>Elbe</text></answer>
+    <answer fraction="-50"><text>Themse</text><feedback><text>Die Themse fließt durch England.</text></feedback></answer>
+    <answer fraction="-50"><text>Seine</text></answer>
+  </question>
+
+  <question type="truefalse">
+    <name><text>Alpen</text></name>
+    <questiontext format="html"><text>Der Mont Blanc ist der höchste Berg der Alpen.</text></questiontext>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100"><text>true</text><feedback><text>Ja, mit 4806 m.</text></feedback></answer>
+    <answer fraction="0"><text>false</text><feedback><text>Doch!</text></feedback></answer>
+  </question>
+
+  <question type="category">
+    <category><text>$course$/top/Mathematik</text></category>
+  </question>
+
+  <question type="description">
+    <name><text>Hinweis</text></name>
+    <questiontext format="html"><text><![CDATA[<p><em>Im folgenden Teil darf ein Taschenrechner verwendet werden.</em></p>]]></text></questiontext>
+  </question>
+
+  <question type="numerical">
+    <name><text>Kreiszahl</text></name>
+    <questiontext format="moodle_auto_format"><text>Gib π auf zwei Nachkommastellen an.</text></questiontext>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100"><text>3.14</text><tolerance>0.005</tolerance><feedback><text>Sehr gut.</text></feedback></answer>
+    <answer fraction="50"><text>3</text><tolerance>0.2</tolerance><feedback><text>Zu ungenau.</text></feedback></answer>
+  </question>
+
+  <question type="shortanswer">
+    <name><text>Satz des Pythagoras</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Wie lautet die Formel des Satzes des Pythagoras? (ohne Leerzeichen)</p>]]></text></questiontext>
+    <usecase>0</usecase>
+    <answer fraction="100"><text>a^2+b^2=c^2</text></answer>
+    <answer fraction="50"><text>*c^2*</text><feedback><text>Fast.</text></feedback></answer>
+  </question>
+
+  <question type="calculated">
+    <name><text>Rechteckfläche</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Ein Rechteck ist {a} cm lang und {b} cm breit. Wie groß ist die Fläche in cm²?</p>]]></text></questiontext>
+    <answer fraction="100"><text>{a}*{b}</text><tolerance>0.01</tolerance><tolerancetype>1</tolerancetype></answer>
+    <dataset_definitions>
+      <dataset_definition>
+        <status><text>private</text></status>
+        <name><text>a</text></name>
+        <type>calculated</type>
+        <distribution><text>uniform</text></distribution>
+        <minimum><text>1</text></minimum>
+        <maximum><text>10</text></maximum>
+        <decimals><text>1</text></decimals>
+        <itemcount>3</itemcount>
+        <dataset_items>
+          <dataset_item><number>1</number><value>2.5</value></dataset_item>
+          <dataset_item><number>2</number><value>7.1</value></dataset_item>
+          <dataset_item><number>3</number><value>4</value></dataset_item>
+        </dataset_items>
+        <number_of_items>3</number_of_items>
+      </dataset_definition>
+      <dataset_definition>
+        <status><text>private</text></status>
+        <name><text>b</text></name>
+        <type>calculated</type>
+        <distribution><text>uniform</text></distribution>
+        <minimum><text>1</text></minimum>
+        <maximum><text>5</text></maximum>
+        <decimals><text>0</text></decimals>
+        <itemcount>2</itemcount>
+        <dataset_items>
+          <dataset_item><number>1</number><value>3</value></dataset_item>
+          <dataset_item><number>2</number><value>5</value></dataset_item>
+        </dataset_items>
+        <number_of_items>2</number_of_items>
+      </dataset_definition>
+    </dataset_definitions>
+  </question>
+
+  <question type="category">
+    <category><text>$course$/top/Sprache</text></category>
+  </question>
+
+  <question type="cloze">
+    <name><text>Lückentext Verben</text></name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Ich {1:MULTICHOICE:=gehe~gehst~geht} jeden Tag zur Schule.</p>
+<p>Gestern {2:SHORTANSWER:=bin#Perfekt mit sein~%50%war#Präteritum geht auch} ich ins Kino gegangen.</p>
+<p>2 + 3 = {1:NUMERICAL:=5:0}</p>
+<p>Welche sind Verben? {1:MULTIRESPONSE:%50%laufen~%50%essen~%-100%Haus}</p>
+<p>Wähle: {1:MCH:Rot~=Blau~Grün}</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html"><text>Konjugation üben!</text></generalfeedback>
+    <penalty>0.3333333</penalty>
+  </question>
+
+  <question type="matching">
+    <name><text>Länder und Hauptstädte</text></name>
+    <questiontext format="html"><text>Ordne die Hauptstädte zu.</text></questiontext>
+    <shuffleanswers>true</shuffleanswers>
+    <subquestion format="html"><text>Deutschland</text><answer><text>Berlin</text></answer></subquestion>
+    <subquestion format="html"><text>Italien</text><answer><text>Rom</text></answer></subquestion>
+    <subquestion format="html"><text>Spanien</text><answer><text>Madrid</text></answer></subquestion>
+    <subquestion format="html"><text></text><answer><text>Lissabon</text></answer></subquestion>
+  </question>
+
+  <question type="ddwtos">
+    <name><text>Satzbau</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Die [[1]] scheint, und der [[2]] weht.</p>]]></text></questiontext>
+    <shuffleanswers>1</shuffleanswers>
+    <dragbox><text>Sonne</text><group>1</group></dragbox>
+    <dragbox><text>Wind</text><group>1</group></dragbox>
+    <dragbox><text>Regen</text><group>1</group></dragbox>
+  </question>
+
+  <question type="gapselect">
+    <name><text>Artikel</text></name>
+    <questiontext format="html"><text><![CDATA[<p>[[1]] Hund und [[2]] Katze.</p>]]></text></questiontext>
+    <selectoption><text>der</text><group>1</group></selectoption>
+    <selectoption><text>die</text><group>2</group></selectoption>
+    <selectoption><text>das</text><group>1</group></selectoption>
+    <selectoption><text>den</text><group>2</group></selectoption>
+  </question>
+
+  <question type="essay">
+    <name><text>Aufsatz</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Beschreibe deinen letzten Urlaub in 100–200 Wörtern.</p>]]></text></questiontext>
+    <defaultgrade>10</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responsefieldlines>8</responsefieldlines>
+    <attachments>1</attachments>
+    <minwordlimit>100</minwordlimit>
+    <maxwordlimit>200</maxwordlimit>
+    <graderinfo format="html"><text><![CDATA[<ul><li>Inhalt: 5 Punkte</li><li>Sprache: 5 Punkte</li></ul>]]></text></graderinfo>
+    <responsetemplate format="html"><text>Letzten Sommer ...</text></responsetemplate>
+  </question>
+
+  <question type="ordering">
+    <name><text>Planeten sortieren</text></name>
+    <questiontext format="html"><text>Sortiere nach Abstand zur Sonne.</text></questiontext>
+    <answer fraction="1"><text>Merkur</text></answer>
+    <answer fraction="2"><text>Venus</text></answer>
+    <answer fraction="3"><text>Erde</text></answer>
+    <answer fraction="4"><text>Mars</text></answer>
+  </question>
+</quiz>

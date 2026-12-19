@@ -1,0 +1,107 @@
+{
+  "name": "moodle-xml-preview",
+  "displayName": "Moodle XML Quiz Preview",
+  "description": "Live preview for Moodle XML quiz files: multiple choice, cloze, matching, drag and drop and more.",
+  "version": "0.1.0",
+  "publisher": "nemi",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#4f46e5",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Visualization",
+    "Education",
+    "Other"
+  ],
+  "keywords": [
+    "moodle",
+    "quiz",
+    "moodle xml",
+    "question bank",
+    "preview",
+    "cloze",
+    "e-learning",
+    "lms"
+  ],
+  "activationEvents": [
+    "onLanguage:xml"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "moodleXml.showPreview",
+        "title": "Moodle XML: Vorschau öffnen",
+        "category": "Moodle XML",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "moodleXml.showPreviewToSide",
+        "title": "Moodle XML: Vorschau seitlich öffnen",
+        "category": "Moodle XML",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "moodleXml.showPreviewToSide",
+          "when": "resourceExtname == .xml",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "moodleXml.showPreview",
+          "when": "resourceExtname == .xml",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "moodleXml.showPreview",
+          "when": "resourceExtname == .xml"
+        },
+        {
+          "command": "moodleXml.showPreviewToSide",
+          "when": "resourceExtname == .xml"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "moodleXml.showPreviewToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorTextFocus && resourceExtname == .xml"
+      },
+      {
+        "command": "moodleXml.showPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorTextFocus && resourceExtname == .xml"
+      }
+    ],
+    "configuration": {
+      "title": "Moodle XML Preview",
+      "properties": {
+        "moodleXmlPreview.showAnswers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Richtige Antworten und Bewertungen standardmäßig in der Vorschau anzeigen."
+        },
+        "moodleXmlPreview.showFeedback": {
+          "type": "boolean",
+          "default": true,
+          "description": "Feedback-Texte standardmäßig in der Vorschau anzeigen."
+        }
+      }
+    }
+  }
+}
