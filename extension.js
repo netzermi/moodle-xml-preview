@@ -10,6 +10,14 @@ let currentDoc;
 let timer;
 /** @type {vscode.ExtensionContext} */
 let ctx;
+/** Dokument, für das die Webview-Optionen zuletzt gesetzt wurden */
+let optionsFor = '';
+/** Bis zu diesem Zeitpunkt (ms) folgt die Vorschau dem Editor nicht */
+let ignoreSyncUntil = 0;
+/** Bis zu diesem Zeitpunkt (ms) werden nur Scroll-Ereignisse ignoriert */
+let ignoreScrollUntil = 0;
+/** Zuletzt gemeldete oberste Editorzeile */
+let lastTopLine = -1;
 
 function isXml(doc) {
   return !!doc && (doc.languageId === 'xml' || /\.xml$/i.test(doc.fileName));
@@ -43,12 +51,50 @@ function activate(context) {
       if (panel && ed && isXml(ed.document) && ed.document !== currentDoc) {
         currentDoc = ed.document;
         update();
+        syncToEditor();
       }
+    }),
+    vscode.window.onDidChangeTextEditorVisibleRanges((e) => {
+      if (!isPreviewed(e.textEditor) || !e.visibleRanges.length) return;
+      // Beim Tippen ändert sich der sichtbare Bereich auch ohne Scrollen: nur auf eine neue oberste Zeile reagieren
+      const line = e.visibleRanges[0].start.line;
+      if (line === lastTopLine) return;
+      lastTopLine = line;
+      if (Date.now() >= ignoreScrollUntil) postSync('scroll', line);
+    }),
+    vscode.window.onDidChangeTextEditorSelection((e) => {
+      if (!isPreviewed(e.textEditor) || !e.selections.length) return;
+      // Scrollt der Editor nur, weil der Cursor springt, gewinnt die Cursorposition
+      ignoreScrollUntil = Math.max(ignoreScrollUntil, Date.now() + 150);
+      postSync('cursor', e.selections[0].active.line);
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (panel && e.affectsConfiguration('moodleXmlPreview')) update(true);
     })
   );
+}
+
+/** @param {vscode.TextEditor} editor */
+function isPreviewed(editor) {
+  return !!panel && !!currentDoc && editor.document.uri.toString() === currentDoc.uri.toString();
+}
+
+/**
+ * @param {'scroll' | 'cursor'} mode
+ * @param {number} line
+ */
+function postSync(mode, line) {
+  if (!panel || Date.now() < ignoreSyncUntil) return;
+  if (!vscode.workspace.getConfiguration('moodleXmlPreview').get('scrollPreviewWithEditor', true)) return;
+  panel.webview.postMessage({ type: 'sync', mode, line });
+}
+
+/** Vorschau an die aktuelle Position des Editors bringen */
+function syncToEditor() {
+  const editor = vscode.window.visibleTextEditors.find(isPreviewed);
+  if (!editor || !editor.visibleRanges.length) return;
+  lastTopLine = editor.visibleRanges[0].start.line;
+  postSync('scroll', lastTopLine);
 }
 
 /**
@@ -79,13 +125,17 @@ function openPreview(doc, toSide) {
   panel.webview.html = getHtml(panel.webview);
 
   panel.webview.onDidReceiveMessage(async (msg) => {
-    if (msg.type === 'ready') update(true);
+    if (msg.type === 'ready') {
+      update(true);
+      syncToEditor();
+    }
     if (msg.type === 'reveal' && currentDoc && typeof msg.line === 'number') revealLine(currentDoc, msg.line);
   });
 
   panel.onDidDispose(() => {
     panel = undefined;
     currentDoc = undefined;
+    optionsFor = '';
   });
 }
 
@@ -107,7 +157,11 @@ function update(withConfig) {
   const doc = currentDoc;
   const fileName = path.basename(doc.fileName);
   panel.title = `Vorschau: ${fileName}`;
-  panel.webview.options = { enableScripts: true, localResourceRoots: resourceRoots(doc) };
+  const docId = doc.uri.toString();
+  if (optionsFor !== docId) {
+    optionsFor = docId;
+    panel.webview.options = { enableScripts: true, localResourceRoots: resourceRoots(doc) };
+  }
 
   let baseUri = '';
   if (doc.uri.scheme === 'file') {
@@ -116,7 +170,7 @@ function update(withConfig) {
 
   const cfg = vscode.workspace.getConfiguration('moodleXmlPreview');
   /** @type {any} */
-  const msg = { type: 'update', text: doc.getText(), fileName, baseUri };
+  const msg = { type: 'update', docId, text: doc.getText(), fileName, baseUri };
   if (withConfig) {
     msg.config = {
       showAnswers: cfg.get('showAnswers', true),
@@ -131,14 +185,21 @@ function update(withConfig) {
  * @param {number} line
  */
 async function revealLine(doc, line) {
-  const visible = vscode.window.visibleTextEditors.find((e) => e.document === doc);
-  const editor = await vscode.window.showTextDocument(doc, {
-    viewColumn: visible ? visible.viewColumn : vscode.ViewColumn.One,
-    preserveFocus: false,
-  });
-  const pos = new vscode.Position(line, 0);
-  editor.selection = new vscode.Selection(pos, pos);
-  editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.AtTop);
+  // Der Sprung kommt aus der Vorschau: Sie soll dabei stehen bleiben
+  ignoreSyncUntil = Date.now() + 5000;
+  const visible = vscode.window.visibleTextEditors.find(isPreviewed);
+  try {
+    const editor = await vscode.window.showTextDocument(doc, {
+      viewColumn: visible ? visible.viewColumn : vscode.ViewColumn.One,
+      preserveFocus: false,
+    });
+    const pos = new vscode.Position(line, 0);
+    editor.selection = new vscode.Selection(pos, pos);
+    editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.AtTop);
+  } finally {
+    // Die Ereignisse des Sprungs treffen kurz danach ein
+    ignoreSyncUntil = Date.now() + 500;
+  }
 }
 
 /** @param {vscode.Webview} webview */
@@ -152,7 +213,7 @@ function getHtml(webview) {
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} https: http: data:; media-src ${webview.cspSource} https: data:; style-src ${webview.cspSource} 'unsafe-inline'; font-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} https: data:; media-src ${webview.cspSource} https: data:; style-src ${webview.cspSource} 'unsafe-inline'; font-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="${media('preview.css')}">
 <title>Moodle-Vorschau</title>

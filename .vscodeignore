@@ -3,3 +3,5 @@ test/**
 *.vsix
 images/logo.svg
 examples/**
+reserve/**
+**/*.vsix

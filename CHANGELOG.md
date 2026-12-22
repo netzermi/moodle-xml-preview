@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 – 2026-12-22
+
+- The preview follows the editor: scrolling or clicking in the XML moves the preview to the matching question and highlights it (setting `moodleXmlPreview.scrollPreviewWithEditor`)
+- Fixed: clicking a question name no longer scrolls the preview back to the top
+- The preview keeps its position while typing and when toggling answers or feedback
+
 ## 0.1.0 – 2026-12-18
 
 - First release / Erste Veröffentlichung

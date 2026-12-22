@@ -40,13 +40,16 @@
   // ---------- Nachrichten ----------
   window.addEventListener('message', (ev) => {
     const m = ev.data;
+    if (m && m.type === 'sync') { syncTo(m.mode, m.line); return; }
     if (!m || m.type !== 'update') return;
     if (m.config) {
       if (ui.showAnswers === undefined) ui.showAnswers = m.config.showAnswers;
       if (ui.showFeedback === undefined) ui.showFeedback = m.config.showFeedback;
     }
+    const otherDoc = m.docId !== current.docId;
     current = m;
-    render();
+    if (otherDoc) { activeLine = -1; lastPosition = null; lastGoodHtml = ''; }
+    render(otherDoc);
   });
 
   function persist() {
@@ -607,7 +610,7 @@
     return `<article class="q t-${esc(type)}" data-line="${line}" data-search="${esc(search)}">
       <header>
         ${isDesc ? '<span class="num desc">i</span>' : `<span class="num">${num}</span>`}
-        <a class="qname" href="#" data-line="${line}" title="Im Editor anzeigen (Zeile ${line + 1})">${esc(name) || '<em>(ohne Namen)</em>'}</a>
+        <button type="button" class="qname" data-line="${line}" title="Im Editor anzeigen (Zeile ${line + 1})">${esc(name) || '<em>(ohne Namen)</em>'}</button>
         <span class="badge">${esc(label)}</span>
         <span class="meta">${meta.join(' · ')}</span>
       </header>
@@ -622,8 +625,94 @@
     return html.replace(/\{([a-zA-Z_][\w]*)\}/g, '<span class="ph">{$1}</span>');
   }
 
+  // ---------- Position ----------
+  let activeLine = -1;
+  let lastPosition = null;
+
+  const toolbarHeight = () => {
+    const t = document.querySelector('.toolbar');
+    return t ? t.offsetHeight : 0;
+  };
+
+  /** Sichtbare Kategorien und Fragen in Dokumentreihenfolge */
+  function anchors() {
+    return Array.from(document.querySelectorAll('h2.cat-title[data-line], article.q[data-line]'))
+      .filter((el) => el.getClientRects().length)
+      .map((el) => ({ el, line: parseInt(el.dataset.line, 10) }));
+  }
+
+  /** Erstes sichtbares Element und sein Abstand zum oberen Rand */
+  function capturePosition() {
+    const list = anchors();
+    if (!list.length) return;
+    const top = toolbarHeight();
+    let index = list.findIndex((a) => a.el.getBoundingClientRect().bottom > top);
+    if (index < 0) index = list.length - 1;
+    lastPosition = window.scrollY <= 0 ? null : { index, offset: list[index].el.getBoundingClientRect().top - top };
+  }
+
+  function restorePosition() {
+    if (!lastPosition) { window.scrollTo(0, 0); return; }
+    const list = anchors();
+    const a = list[Math.min(lastPosition.index, list.length - 1)];
+    if (a) window.scrollTo(0, window.scrollY + a.el.getBoundingClientRect().top - toolbarHeight() - lastPosition.offset);
+  }
+
+  function markActive() {
+    document.querySelectorAll('.active').forEach((el) => el.classList.remove('active'));
+    if (activeLine < 0) return;
+    const a = anchors().filter((x) => x.line <= activeLine).pop();
+    if (a) a.el.classList.add('active');
+  }
+
+  /**
+   * Vorschau zur Editorzeile bringen.
+   * 'scroll': oberste Editorzeile, Position zwischen zwei Fragen wird interpoliert.
+   * 'cursor': Frage unter dem Cursor hervorheben und nur scrollen, wenn sie nicht zu sehen ist.
+   */
+  function syncTo(mode, line) {
+    if (mode === 'cursor') { activeLine = line; markActive(); }
+    const list = anchors();
+    if (!list.length) return;
+    const bar = toolbarHeight();
+    const topOf = (el) => el.getBoundingClientRect().top + window.scrollY;
+
+    let i = list.length - 1;
+    while (i >= 0 && list[i].line > line) i--;
+    if (i < 0) {
+      if (mode === 'scroll' || window.scrollY > 0) window.scrollTo(0, 0);
+      return;
+    }
+    const cur = list[i];
+    const next = list[i + 1];
+    const start = topOf(cur.el);
+    const end = next ? topOf(next.el) : start + cur.el.offsetHeight;
+    const endLine = next ? next.line : (current.text || '').split('\n').length;
+    const part = Math.min(1, (line - cur.line) / Math.max(1, endLine - cur.line));
+    const y = start + part * (end - start);
+
+    if (mode === 'scroll') { window.scrollTo(0, y - bar - 8); return; }
+
+    const viewTop = window.scrollY + bar;
+    const viewBottom = window.scrollY + window.innerHeight;
+    const height = cur.el.offsetHeight;
+    if (height + 16 <= viewBottom - viewTop) {
+      if (start < viewTop || start + height > viewBottom) window.scrollTo(0, start - bar - 8);
+    } else if (y < viewTop || y > viewBottom) {
+      window.scrollTo(0, y - bar - (viewBottom - viewTop) / 3);
+    }
+  }
+
   // ---------- Gesamtansicht ----------
-  function render() {
+  /** Neu zeichnen, ohne die Leseposition zu verlieren */
+  function render(fromTop) {
+    if (!fromTop) capturePosition();
+    draw();
+    applyFilter();
+    restorePosition();
+  }
+
+  function draw() {
     const text = current.text || '';
     if (!text.trim()) {
       root.innerHTML = '<p class="empty">Die Datei ist leer.</p>';
@@ -658,7 +747,7 @@
         const parts = cleanCategory(textOf(kid(q, 'category')));
         const info = rich(kid(q, 'info'), { files: fileMap(q) });
         if (inSection) html += '</section>';
-        html += `<section class="cat"><h2 class="cat-title"><a href="#" data-line="${line}">📁 ${parts.length ? parts.map(esc).join(' <span class="sep">›</span> ') : 'Standard'}</a></h2>` +
+        html += `<section class="cat"><h2 class="cat-title" data-line="${line}"><button type="button" data-line="${line}" title="Im Editor anzeigen (Zeile ${line + 1})">📁 ${parts.length ? parts.map(esc).join(' <span class="sep">›</span> ') : 'Standard'}</button></h2>` +
           (stripTags(info).trim() ? `<div class="cat-info">${info}</div>` : '');
         inSection = true;
         stats.__cats = (stats.__cats || 0) + 1;
@@ -678,7 +767,6 @@
     lastGoodHtml = html;
     root.innerHTML = toolbar(stats, num) + `<main>${html}</main>`;
     bindToolbar();
-    applyFilter();
   }
 
   function toolbar(stats, total) {
@@ -718,13 +806,16 @@
       const any = sec.querySelector('article.q:not([hidden])');
       sec.classList.toggle('dim', !!term && !any);
     });
+    markActive();
   }
 
   // ---------- Interaktion ----------
   document.addEventListener('click', (e) => {
-    const link = e.target.closest('[data-line]');
-    if (link && link.tagName === 'A') {
-      e.preventDefault();
+    // Bewusst Buttons statt <a href="#">: Bei solchen Links scrollt VS Code die Webview nach oben
+    const link = e.target.closest('button[data-line]');
+    if (link) {
+      activeLine = parseInt(link.dataset.line, 10);
+      markActive();
       vscode.postMessage({ type: 'reveal', line: parseInt(link.dataset.line, 10) });
     }
   });

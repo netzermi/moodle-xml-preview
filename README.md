@@ -1,4 +1,4 @@
-# Moodle XML Quiz Preview
+# Quiz XML Preview
 
 Live preview for **Moodle quiz questions in Moodle XML format**, right inside VS Code – similar to the existing GIFT preview extensions.
 
@@ -14,6 +14,7 @@ Live preview for **Moodle quiz questions in Moodle XML format**, right inside VS
 - **Self-test mode:** with answers hidden you can fill in cloze gaps – they turn green, yellow or red
 - **Show / hide feedback:** per-answer, combined, general feedback and hints
 - **Filter** questions by name or text
+- **Follows the editor:** scroll or click in the XML and the preview moves to the matching question
 - **Jump to source:** click a question name to jump to its `<question>` element
 - Follows your VS Code theme (light / dark)
 - XML errors are reported; the last valid preview stays visible (dimmed)
@@ -33,6 +34,7 @@ The preview interface is in German.
 | --- | --- | --- |
 | `moodleXmlPreview.showAnswers` | `true` | Show correct answers by default |
 | `moodleXmlPreview.showFeedback` | `true` | Show feedback by default |
+| `moodleXmlPreview.scrollPreviewWithEditor` | `true` | Move the preview along when scrolling or clicking in the XML |
 
 ---
 
@@ -43,6 +45,7 @@ Live-Vorschau für Moodle-Quizfragen im **Moodle-XML-Format** direkt in VS Code.
 - Vorschau seitlich öffnen: Vorschau-Symbol oben rechts im Editor oder `Cmd/Ctrl+K V`
 - Unterstützt alle gängigen Fragetypen inkl. Lückentext (Cloze), Zuordnung, Drag & Drop, berechnete Fragen
 - Lösungen und Feedback ein-/ausblendbar, Selbsttest für Cloze-Lücken, Filter, Sprung zum Quelltext
+- Die Vorschau folgt dem Editor beim Scrollen und Klicken im XML
 - Eingebettete Bilder werden angezeigt, das Design folgt dem VS-Code-Theme
 
 ---
